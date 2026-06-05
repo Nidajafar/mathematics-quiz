@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, ArrowLeft, Trophy, Timer } from 'lucide-react';
+import { Calendar, ArrowLeft, Trophy, Timer, CheckCircle, XCircle } from 'lucide-react';
 import axios from 'axios';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
@@ -17,6 +17,7 @@ export default function DailyChallenge() {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [timeLeft, setTimeLeft] = useState(60);
   const [gameState, setGameState] = useState('LOCK_CHECK'); 
+  const [showResult, setShowResult] = useState(false); // New state for showing result screen
 
   const router = useRouter();
 
@@ -48,28 +49,28 @@ export default function DailyChallenge() {
     } catch (err) {
       console.error("Error checking daily arena:", err);
     } finally {
-      setLoading(false);
+      loading && setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (gameState !== 'PLAYING' || selectedAnswer) return;
+    if (gameState !== 'PLAYING' || selectedAnswer || showResult) return;
     if (timeLeft === 0) {
       handleDailySubmit(null);
       return;
     }
     const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
     return () => clearInterval(timer);
-  }, [timeLeft, gameState, selectedAnswer]);
+  }, [timeLeft, gameState, selectedAnswer, showResult]);
 
   const handleDailySubmit = async (option) => {
     if (selectedAnswer) return;
     setSelectedAnswer(option);
+    setShowResult(true); // Pehle result screen dikhao
     
     const correct = option === question?.correctAnswer;
 
     try {
-      // Background mein hit API call ho rahi hai
       const { data } = await axios.post('/api/auth/questions/daily', {
         userId,
         isCorrect: correct,
@@ -79,13 +80,8 @@ export default function DailyChallenge() {
       const userData = JSON.parse(localStorage.getItem('math_game_user') || '{}');
       userData.totalPoints = data.totalPoints;
       localStorage.setItem('math_game_user', JSON.stringify(userData));
-      
-      // Instant status update: isse page seedha "Locked Screen" render karega
-      setHasPlayed(true);
     } catch (err) {
       console.error("Failed to sync daily status:", err);
-      // Agar API fail bhi ho jaye, tab bhi bache ko phase out karne ke liye state update kar dete hain
-      setHasPlayed(true);
     }
   };
 
@@ -98,8 +94,8 @@ export default function DailyChallenge() {
     );
   }
 
-  // SCREEN A: Locked Screen (Ab click karte hi bacha direct yahan land karega)
-  if (hasPlayed) {
+  // SCREEN A: Locked Screen (Jab bacha already khel chuka ho pehle se)
+  if (hasPlayed && !showResult) {
     return (
       <div className="min-h-screen bg-[#050816] text-white flex items-center justify-center px-6">
         <div className="w-full max-w-md bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8 text-center shadow-2xl relative">
@@ -115,6 +111,44 @@ export default function DailyChallenge() {
             className="w-full py-4 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-medium text-sm hover:bg-white/10 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <ArrowLeft size={16} /> Back to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // NEW SCREEN D: Result/Feedback Screen (Submission ke foran baad yeh dikhegi)
+  if (showResult) {
+    const isCorrect = selectedAnswer === question?.correctAnswer;
+    return (
+      <div className="min-h-screen bg-[#050816] text-white flex items-center justify-center px-6">
+        <div className="w-full max-w-md bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8 text-center shadow-2xl">
+          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 ${isCorrect ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+            {isCorrect ? <CheckCircle size={36} /> : <XCircle size={36} />}
+          </div>
+          <h2 className="text-3xl font-black">{isCorrect ? 'Correct Answer!' : 'Time\'s Up / Incorrect'}</h2>
+          
+          <div className="my-6 p-4 bg-white/5 border border-white/10 rounded-xl text-left">
+            <p className="text-xs text-slate-400 uppercase tracking-wider mb-1">Your Answer:</p>
+            <p className="text-sm font-medium mb-4 text-slate-200">{selectedAnswer || "No answer selected (Timeout)"}</p>
+            
+            <p className="text-xs text-slate-400 uppercase tracking-wider mb-1">Correct Answer:</p>
+            <p className="text-sm font-bold text-green-400">{question?.correctAnswer}</p>
+          </div>
+
+          <p className="text-slate-400 text-sm mb-6">
+            {isCorrect ? `Awesome job! You've earned +${question?.points} XP.` : 'Better luck tomorrow! Keep practicing.'}
+          </p>
+
+          <button
+            onClick={() => {
+              setHasPlayed(true);
+              setShowResult(false);
+              router.push('/game');
+            }}
+            className="w-full py-4 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-500 font-bold text-sm hover:opacity-90 transition-all text-white shadow-md cursor-pointer"
+          >
+            Continue to Dashboard
           </button>
         </div>
       </div>
@@ -173,12 +207,17 @@ export default function DailyChallenge() {
 
           <div className="grid md:grid-cols-2 gap-4">
             {question?.options.map((option, index) => {
+              const isSelected = selectedAnswer === option;
               return (
                 <button
                   key={index}
                   onClick={() => handleDailySubmit(option)}
                   disabled={selectedAnswer !== null}
-                  className="w-full py-5 px-6 rounded-2xl border bg-white/5 border-white/10 text-slate-300 hover:bg-white/10 text-left font-medium transition-all duration-300 cursor-pointer"
+                  className={`w-full py-5 px-6 rounded-2xl border text-left font-medium transition-all duration-300 cursor-pointer ${
+                    isSelected 
+                      ? 'bg-fuchsia-500/20 border-fuchsia-500 text-white' 
+                      : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                  }`}
                 >
                   <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
                     {String(option || '')}
