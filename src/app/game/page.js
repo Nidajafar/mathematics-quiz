@@ -10,7 +10,7 @@ export default function GameDashboard() {
   const router = useRouter();
 
   useEffect(() => {
-    // 1. Client-side storage se token aur base payload check karein
+    // 1. Client-side storage 
     const token = localStorage.getItem('math_game_token');
     const userData = localStorage.getItem('math_game_user');
 
@@ -20,9 +20,9 @@ export default function GameDashboard() {
     }
 
     const parsedUser = JSON.parse(userData);
-    setUser(parsedUser); // Pehle immediate screen layout ke liye local data load karein
+    setUser(parsedUser); 
 
-    // 2. 🚀 LIVE CORE SYNC: Real-time database query se updated totalPoints pull karein
+   
     const syncFreshProfile = async () => {
       try {
         const currentUserId = parsedUser._id || parsedUser.id;

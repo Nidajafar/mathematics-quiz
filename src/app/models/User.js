@@ -8,8 +8,8 @@ const UserSchema = new mongoose.Schema({
   email: {
     type: String,
     required: [true, 'Please provide an email'],
-    unique: true, // Do users ka same email nahi ho sakta
-    lowercase: true, // Email hamesha small letters mein save hoga
+    unique: true, 
+    lowercase: true, 
   },
   password: {
     type: String,
@@ -26,7 +26,7 @@ const UserSchema = new mongoose.Schema({
   },
   isAdmin: {
     type: Boolean,
-    default: false, // Default user admin nahi hoga
+    default: false, 
   },lastDailyAttempt: {
     type: Date,
     default: null
@@ -36,7 +36,7 @@ const UserSchema = new mongoose.Schema({
     default: 0
   }
 }, {
-  timestamps: true // Yeh automatic 'createdAt' aur 'updatedAt' bana dega
+  timestamps: true //  automatic 'createdAt' aur 'updatedAt' 
 });
 
 // Next.js serverless environment mein models bar bar compile hone se bachane ke liye:

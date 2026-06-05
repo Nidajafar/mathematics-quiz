@@ -10,7 +10,7 @@ export async function GET(request) {
     await dbConnect();
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
-    // 🚀 1. Fetching studentClass from query parameters
+    //  1. Fetching studentClass from query parameters
     const studentClass = searchParams.get('studentClass') || '9th'; 
 
     if (!userId) {
@@ -34,7 +34,7 @@ export async function GET(request) {
       }
     }
 
-    // 🧠 2. DYNAMIC PROMPT: Embedded studentClass directly into AI logic
+    //  2. DYNAMIC PROMPT: Embedded studentClass directly into AI logic
     const prompt = `
       You are an expert Math teacher creating a "Daily Arena Challenge" for a student currently in ${studentClass} grade (Pakistan Curriculum context).
       Generate ONE high-stakes, interesting mathematics multiple-choice question strictly appropriate for ${studentClass} grade syllabus.

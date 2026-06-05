@@ -11,16 +11,16 @@ const QuestionSchema = new mongoose.Schema({
   },
   correctAnswer: {
     type: String,
-    required: true, // Jo in options mein se sahi jawab hoga
+    required: true,
   },
   difficulty: {
     type: String,
-    enum: ['Easy', 'Medium', 'Hard'], // Sirf in teeno mein se aik ho sakta hai
+    enum: ['Easy', 'Medium', 'Hard'], 
     default: 'Medium',
   },
   points: {
     type: Number,
-    required: true, // Easy ke 10, Medium ke 20, Hard ke 30
+    required: true, // Easy 10, Medium 20, Hard  30
   }
 }, {
   timestamps: true

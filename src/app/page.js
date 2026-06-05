@@ -10,7 +10,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#0a0f24] text-white flex flex-col justify-center items-center px-6 relative overflow-hidden">
       
-      {/* Dynamic Playful Glows */}
+      
       <div className="absolute top-1/4 left-1/4 w-[350px] h-[350px] bg-indigo-500/20 blur-[100px] rounded-full pointer-events-none"></div>
       <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] bg-pink-500/10 blur-[120px] rounded-full pointer-events-none"></div>
 
@@ -22,7 +22,7 @@ export default function LandingPage() {
           The Fun Way to Master Maths!
         </div>
 
-        {/* Catchy & Big Friendly Title */}
+      
         <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-tight">
           Don't Just Learn. <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400">

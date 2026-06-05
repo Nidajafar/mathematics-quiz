@@ -1,5 +1,5 @@
 
-import './globals.css'; // 👈 Tailwind classes ke liye bohot zaroori hai!
+import './globals.css'; // Tailwind classes
 
 export const metadata = {
   title: 'AI Math Challenge Game',

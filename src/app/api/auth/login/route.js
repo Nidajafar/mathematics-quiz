@@ -6,13 +6,13 @@ import jwt from 'jsonwebtoken';
 
 export async function POST(request) {
   try {
-    // 1. Database se connect karein
+    // 1. Database
     await dbConnect();
 
-    // 2. Frontend ka data nikalein
+    // 2. Frontend 
     const { email, password } = await request.json();
 
-    // 3. Validation check karein
+    // 3. Validation 
     if (!email || !password) {
       return NextResponse.json(
         { message: 'Email and password are required.' },
@@ -20,16 +20,16 @@ export async function POST(request) {
       );
     }
 
-    // 4. User ko database mein dhoondein
+  
     const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
       return NextResponse.json(
-        { message: 'Invalid email or password.' }, // Security reason: kabhi mat batao ke email galat hai ya password, hamesha generic message do
-        { status: 401 } // 401 matlab Unauthorized
+        { message: 'Invalid email or password.' }, // Security reason: 
+        { status: 401 } // 401  Unauthorized
       );
     }
 
-    // 5. Password match karein
+    // 5. Password match 
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
     if (!isPasswordCorrect) {
       return NextResponse.json(
@@ -38,19 +38,18 @@ export async function POST(request) {
       );
     }
 
-    // 6. JWT Token generate karein
-    // Token ke andar hum user ki ID aur admin status daal rahe hain (Payload)
+    
     const token = jwt.sign(
       { id: user._id, isAdmin: user.isAdmin },
-      process.env.JWT_SECRET, // Yeh aapki khufia chabi hai jo .env mein hogi
-      { expiresIn: '30d' } // Yeh token 30 din tak valid rahega
+      process.env.JWT_SECRET, 
+      { expiresIn: '30d' } 
     );
 
-    // 7. Success response bhejenge token ke saath
+    
     return NextResponse.json(
       {
         message: 'Login successful!',
-        token, // Frontend is token ko LocalStorage ya Cookies mein rakh lega
+        token,
         user: {
           id: user._id,
           name: user.name,
@@ -58,7 +57,7 @@ export async function POST(request) {
           isAdmin: user.isAdmin,
         },
       },
-      { status: 200 } // 200 matlab OK / Success
+      { status: 200 } // 200 OK / Success
     );
 
   } catch (error) {

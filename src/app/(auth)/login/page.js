@@ -18,20 +18,20 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      // 🔥 CRITICAL BUG FIX: Naya user login hone se pehle purane user ka saara data cache se clean karein
+    
       localStorage.clear(); 
 
-      // Backend Login API ko hit kiya
+      
       const { data } = await axios.post('/api/auth/login', { email, password });
       
-      // Naye authenticated user ka fresh data fresh local storage slots mein save kiya
+      
       localStorage.setItem('math_game_token', data.token);
       localStorage.setItem('math_game_user', JSON.stringify(data.user));
 
-      // User ko game panel par redirect kar diya
+      
       router.push('/game');
     } catch (err) {
-      // Backend se aane wale error message ko pakda
+     
       setError(err.response?.data?.message || 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);

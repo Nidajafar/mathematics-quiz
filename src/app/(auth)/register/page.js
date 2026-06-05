@@ -9,7 +9,7 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [studentClass, setStudentClass] = useState(''); // 🎯 Added state for Pakistani Class system
+  const [studentClass, setStudentClass] = useState(''); 
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,12 +28,12 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      // 🚀 Backend Register API ko hit kiya content context parameters ke sath
+     
       const { data } = await axios.post('/api/auth/register', { 
         name, 
         email, 
         password, 
-        studentClass // 👈 Class database sync ke liye bhej di
+        studentClass 
       });
       
       setSuccess(data.message || 'Account created successfully! Redirecting...');

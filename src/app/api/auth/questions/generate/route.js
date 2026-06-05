@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { GoogleGenAI } from '@google/genai'; // 🚀 Latest Google SDK
+import { GoogleGenAI } from '@google/genai'; //  Latest Google SDK
 import dbConnect from "@/app/lib/db";
 import Question from '@/app/models/Question';
 
@@ -9,7 +9,7 @@ export async function POST(request) {
   try {
     await dbConnect();
 
-    // Frontend se difficulty level, student class aur target chapter/topic lein
+    
     const { difficulty, studentClass, chapterName } = await request.json();
     
     const selectedDifficulty = difficulty || 'Medium';
@@ -20,7 +20,7 @@ export async function POST(request) {
     if (selectedDifficulty === 'Easy') points = 10;
     if (selectedDifficulty === 'Hard') points = 30;
 
-    // 🧠 SYSTEM PROMPT: Perfect LaTeX notation generate karne ke liye instructed
+    
     const prompt = `
       You are an elite Mathematics Professor specializing strictly in the Pakistani Educational Curriculum (PCTB - Punjab Textbook Board, FBISE - Federal Board, and Sindh Textbook Board).
       
@@ -48,7 +48,7 @@ export async function POST(request) {
       }
     `;
 
-    // Production ready Gemini stable engine
+  
     const response = await ai.models.generateContent({
       model: 'gemini-3.1-flash-lite', 
       contents: prompt,
@@ -62,7 +62,7 @@ export async function POST(request) {
 
     const parsedData = JSON.parse(rawText);
 
-    // Database structure compilation
+    
     const savedQuestion = await Question.create({
       questionText: parsedData.questionText,
       options: parsedData.options,
